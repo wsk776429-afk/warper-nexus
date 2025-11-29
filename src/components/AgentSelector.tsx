@@ -1,11 +1,12 @@
-import { MessageSquare, Calculator, TrendingUp, GraduationCap } from "lucide-react";
+import { MessageSquare, Calculator, TrendingUp, GraduationCap, Code } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const agents = [
-  { id: "chat", name: "Chat Agent", icon: MessageSquare, description: "General conversation" },
-  { id: "math", name: "Math Agent", icon: Calculator, description: "Problem solving" },
-  { id: "finance", name: "Finance Agent", icon: TrendingUp, description: "Financial analysis" },
-  { id: "education", name: "Education Agent", icon: GraduationCap, description: "Simple explanations" },
+  { id: "chat", name: "Chat", icon: MessageSquare, description: "General conversation" },
+  { id: "math", name: "Math", icon: Calculator, description: "Problem solving" },
+  { id: "finance", name: "Finance", icon: TrendingUp, description: "Financial analysis" },
+  { id: "education", name: "Education", icon: GraduationCap, description: "Simple explanations" },
+  { id: "ai-engineer", name: "AI Engineer", icon: Code, description: "Code & architecture" },
 ];
 
 interface AgentSelectorProps {

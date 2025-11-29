@@ -1,51 +1,62 @@
 import { useState } from "react";
-import { Image, Sparkles, Download, Loader2 } from "lucide-react";
+import { Image, Sparkles, Download, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-interface GeneratedImage {
-  id: string;
-  prompt: string;
-  url: string;
-}
+import { useImageGeneration } from "@/hooks/useImageGeneration";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const ImagePanel = () => {
   const [prompt, setPrompt] = useState("");
-  const [images, setImages] = useState<GeneratedImage[]>([]);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const { images, isGenerating, generateImage, clearImages } = useImageGeneration();
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
+    
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
 
-    setIsGenerating(true);
+    await generateImage(prompt);
+    setPrompt("");
+  };
 
-    // Simulate image generation
-    setTimeout(() => {
-      const newImage: GeneratedImage = {
-        id: Date.now().toString(),
-        prompt: prompt,
-        url: `https://picsum.photos/seed/${Date.now()}/512/512`,
-      };
-
-      setImages((prev) => [newImage, ...prev]);
-      setPrompt("");
-      setIsGenerating(false);
-    }, 2000);
+  const handleDownload = async (imageUrl: string, imagePrompt: string) => {
+    try {
+      const link = document.createElement("a");
+      link.href = imageUrl;
+      link.download = `warper-${imagePrompt.slice(0, 20).replace(/\s+/g, "-")}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error("Download error:", error);
+    }
   };
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden flex flex-col h-[600px]">
       <div className="p-4 border-b border-border">
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <Image className="w-5 h-5 text-accent" />
-          Image Generator
-        </h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Image className="w-5 h-5 text-accent" />
+            AI Image Generator
+          </h2>
+          {images.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={clearImages}>
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
         <div className="flex gap-2">
           <Input
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
-            placeholder="Describe your image..."
+            placeholder={user ? "Describe your image..." : "Sign in to generate..."}
             className="flex-1"
           />
           <Button
@@ -63,7 +74,7 @@ const ImagePanel = () => {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 bg-background/50">
-        {images.length === 0 ? (
+        {images.length === 0 && !isGenerating ? (
           <div className="h-full flex flex-col items-center justify-center text-center">
             <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center mb-4">
               <Image className="w-8 h-8 text-accent" />
@@ -92,7 +103,12 @@ const ImagePanel = () => {
                     <p className="text-xs text-foreground truncate mb-2">
                       {image.prompt}
                     </p>
-                    <Button size="sm" variant="secondary" className="w-full">
+                    <Button 
+                      size="sm" 
+                      variant="secondary" 
+                      className="w-full"
+                      onClick={() => handleDownload(image.url, image.prompt)}
+                    >
                       <Download className="w-3 h-3 mr-2" />
                       Download
                     </Button>

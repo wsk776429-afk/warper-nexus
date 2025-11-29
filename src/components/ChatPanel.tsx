@@ -1,25 +1,20 @@
 import { useState, useRef, useEffect } from "react";
-import { Send, Mic, MicOff, Bot, User } from "lucide-react";
+import { Send, Mic, MicOff, Bot, User, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AgentSelector from "./AgentSelector";
 import { cn } from "@/lib/utils";
-
-interface Message {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  agent?: string;
-}
+import { useChat } from "@/hooks/useChat";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const ChatPanel = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    { id: "1", role: "assistant", content: "Hello! I'm your Warper AI assistant. Select an agent and ask me anything.", agent: "Chat Agent" }
-  ]);
+  const { messages, isLoading, sendMessage, clearMessages } = useChat();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [input, setInput] = useState("");
   const [selectedAgent, setSelectedAgent] = useState("chat");
   const [isListening, setIsListening] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -36,66 +31,59 @@ const ChatPanel = () => {
       math: "Math Agent",
       finance: "Finance Agent",
       education: "Education Agent",
+      "ai-engineer": "AI Engineer",
     };
     return names[id] || "Chat Agent";
   };
 
   const handleSend = async () => {
     if (!input.trim()) return;
+    
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
 
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      role: "user",
-      content: input,
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
+    const message = input;
     setInput("");
-    setIsLoading(true);
-
-    // Simulate AI response
-    setTimeout(() => {
-      const agentName = getAgentName(selectedAgent);
-      let response = "";
-
-      if (selectedAgent === "math") {
-        response = `Let me solve that for you. Based on my calculations, here's the breakdown of your problem...`;
-      } else if (selectedAgent === "finance") {
-        response = `From a financial perspective, here's my analysis of your query...`;
-      } else if (selectedAgent === "education") {
-        response = `Great question! Let me explain this in simple terms...`;
-      } else {
-        response = `I understand your question. Here's what I think about that...`;
-      }
-
-      const assistantMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: response,
-        agent: agentName,
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
-      setIsLoading(false);
-    }, 1500);
+    await sendMessage(message, selectedAgent);
   };
 
   const toggleVoice = () => {
     setIsListening(!isListening);
-    // Voice recognition would be implemented here
   };
 
   return (
     <div className="bg-card rounded-xl border border-border overflow-hidden flex flex-col h-[600px]">
       <div className="p-4 border-b border-border">
-        <h2 className="text-lg font-semibold mb-3 flex items-center gap-2">
-          <Bot className="w-5 h-5 text-primary" />
-          Multi-Agent Chat
-        </h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-lg font-semibold flex items-center gap-2">
+            <Bot className="w-5 h-5 text-primary" />
+            Multi-Agent Chat
+          </h2>
+          {messages.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={clearMessages}>
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
         <AgentSelector selected={selectedAgent} onSelect={setSelectedAgent} />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-background/50">
+        {messages.length === 0 && (
+          <div className="h-full flex flex-col items-center justify-center text-center">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+              <Bot className="w-8 h-8 text-primary" />
+            </div>
+            <p className="text-muted-foreground text-sm">
+              Select an agent and ask me anything!
+            </p>
+            <p className="text-muted-foreground text-xs mt-1">
+              Powered by real AI - {getAgentName(selectedAgent)}
+            </p>
+          </div>
+        )}
         {messages.map((message) => (
           <div
             key={message.id}
@@ -117,10 +105,12 @@ const ChatPanel = () => {
                   : "bg-secondary"
               )}
             >
-              {message.agent && (
-                <p className="text-xs text-primary mb-1 font-medium">{message.agent}</p>
+              {message.role === "assistant" && message.agent && (
+                <p className="text-xs text-primary mb-1 font-medium">
+                  {getAgentName(message.agent)}
+                </p>
               )}
-              <p className="text-sm">{message.content}</p>
+              <p className="text-sm whitespace-pre-wrap">{message.content}</p>
             </div>
             {message.role === "user" && (
               <div className="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center flex-shrink-0">
@@ -129,7 +119,7 @@ const ChatPanel = () => {
             )}
           </div>
         ))}
-        {isLoading && (
+        {isLoading && messages[messages.length - 1]?.role === "user" && (
           <div className="flex gap-3">
             <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
               <Bot className="w-4 h-4 text-primary animate-pulse" />
@@ -162,8 +152,8 @@ const ChatPanel = () => {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSend()}
-            placeholder="Ask anything..."
+            onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
+            placeholder={user ? "Ask anything..." : "Sign in to chat..."}
             className="flex-1"
           />
           <Button onClick={handleSend} disabled={!input.trim() || isLoading}>

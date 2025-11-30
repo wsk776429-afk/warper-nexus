@@ -3,7 +3,25 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "no-referrer",
 };
+
+// Input sanitization
+function sanitizeInput(input: string): string {
+  if (!input || typeof input !== "string") return "";
+  return input
+    .trim()
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/javascript:/gi, "")
+    .replace(/on\w+=/gi, "");
+}
+
+// Validation constants
+const MAX_PROMPT_LENGTH = 1000;
+const MIN_PROMPT_LENGTH = 3;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -11,21 +29,42 @@ serve(async (req) => {
   }
 
   try {
-    const { prompt } = await req.json();
+    const body = await req.json();
+    const { prompt } = body;
+    
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
 
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
     }
 
+    // Validate prompt exists and is string
     if (!prompt || typeof prompt !== "string") {
-      return new Response(JSON.stringify({ error: "Prompt is required" }), {
+      return new Response(JSON.stringify({ error: "Prompt is required and must be a string" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    console.log("Generating image with prompt:", prompt);
+    // Sanitize prompt
+    const sanitizedPrompt = sanitizeInput(prompt);
+
+    // Validate prompt length
+    if (sanitizedPrompt.length < MIN_PROMPT_LENGTH) {
+      return new Response(JSON.stringify({ error: `Prompt must be at least ${MIN_PROMPT_LENGTH} characters` }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (sanitizedPrompt.length > MAX_PROMPT_LENGTH) {
+      return new Response(JSON.stringify({ error: `Prompt must be less than ${MAX_PROMPT_LENGTH} characters` }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    console.log("Generating image with sanitized prompt:", sanitizedPrompt.substring(0, 100) + "...");
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -38,7 +77,7 @@ serve(async (req) => {
         messages: [
           {
             role: "user",
-            content: prompt,
+            content: sanitizedPrompt,
           },
         ],
         modalities: ["image", "text"],

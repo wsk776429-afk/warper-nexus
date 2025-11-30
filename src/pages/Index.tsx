@@ -34,7 +34,7 @@ const Index = () => {
             { label: "Active Users", value: "10K+", color: "text-primary" },
             { label: "Messages Processed", value: "1M+", color: "text-accent" },
             { label: "Images Generated", value: "500K+", color: "text-chart-3" },
-            { label: "Agents Available", value: "5", color: "text-chart-4" },
+            { label: "Agents Available", value: "12", color: "text-chart-4" },
           ].map((stat) => (
             <div
               key={stat.label}

@@ -6,14 +6,17 @@ import AgentSelector from "./AgentSelector";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/hooks/useChat";
 import { useAuth } from "@/contexts/AuthContext";
+import { useAgentClassifier } from "@/hooks/useAgentClassifier";
 import { useNavigate } from "react-router-dom";
 
 const ChatPanel = () => {
   const { messages, isLoading, sendMessage, clearMessages } = useChat();
   const { user } = useAuth();
+  const { classifyQuery } = useAgentClassifier();
   const navigate = useNavigate();
   const [input, setInput] = useState("");
   const [selectedAgent, setSelectedAgent] = useState("chat");
+  const [suggestedAgent, setSuggestedAgent] = useState<string | null>(null);
   const [isListening, setIsListening] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -25,15 +28,33 @@ const ChatPanel = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Auto-classify as user types
+  useEffect(() => {
+    if (input.trim().length > 10) {
+      const detected = classifyQuery(input);
+      setSuggestedAgent(detected !== "chat" ? detected : null);
+    } else {
+      setSuggestedAgent(null);
+    }
+  }, [input, classifyQuery]);
+
   const getAgentName = (id: string) => {
     const names: Record<string, string> = {
-      chat: "Chat Agent",
-      math: "Math Agent",
-      finance: "Finance Agent",
-      education: "Education Agent",
+      chat: "General Chat",
+      math: "Math Solver",
+      finance: "Finance Analyst",
+      education: "Education Tutor",
+      code: "Coding Engineer",
+      image: "Image Designer",
+      business: "Business Analyst",
+      legal: "Legal Helper",
+      travel: "Travel Assistant",
+      fitness: "Fitness Coach",
+      medical: "Medical Info",
+      news: "News & Research",
       "ai-engineer": "AI Engineer",
     };
-    return names[id] || "Chat Agent";
+    return names[id] || "General Chat";
   };
 
   const handleSend = async () => {
@@ -46,6 +67,7 @@ const ChatPanel = () => {
 
     const message = input;
     setInput("");
+    setSuggestedAgent(null);
     await sendMessage(message, selectedAgent);
   };
 
@@ -67,7 +89,11 @@ const ChatPanel = () => {
             </Button>
           )}
         </div>
-        <AgentSelector selected={selectedAgent} onSelect={setSelectedAgent} />
+        <AgentSelector 
+          selected={selectedAgent} 
+          onSelect={setSelectedAgent}
+          suggestedAgent={suggestedAgent}
+        />
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-background/50">
@@ -80,7 +106,7 @@ const ChatPanel = () => {
               Select an agent and ask me anything!
             </p>
             <p className="text-muted-foreground text-xs mt-1">
-              Powered by real AI - {getAgentName(selectedAgent)}
+              AI will auto-suggest the best agent as you type
             </p>
           </div>
         )}
@@ -153,7 +179,7 @@ const ChatPanel = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-            placeholder={user ? "Ask anything..." : "Sign in to chat..."}
+            placeholder={user ? "Ask anything... (AI suggests agents as you type)" : "Sign in to chat..."}
             className="flex-1"
           />
           <Button onClick={handleSend} disabled={!input.trim() || isLoading}>

@@ -20,12 +20,15 @@ const Index = () => {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-5 gap-6">
-          <div className="lg:col-span-3">
-            <ChatPanel />
-          </div>
-          <div className="lg:col-span-2">
+        <div className="space-y-6">
+          {/* Image Generation Row */}
+          <div className="w-full">
             <ImagePanel />
+          </div>
+          
+          {/* Chat Row */}
+          <div className="w-full">
+            <ChatPanel />
           </div>
         </div>
 

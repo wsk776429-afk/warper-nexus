@@ -8,31 +8,32 @@ const Index = () => {
     <div className="min-h-screen bg-background flex flex-col">
       <WarperHeader />
       
-      <main className="flex-1 container mx-auto px-4 py-8">
-        <div className="mb-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-2">
+      <main className="flex-1 container mx-auto px-4 py-6">
+        <div className="mb-6 text-center">
+          <h2 className="text-2xl md:text-3xl font-bold mb-2">
             <span className="text-foreground">Welcome to </span>
             <span className="text-primary glow-text">Warper AI</span>
           </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto">
-            Your intelligent assistant powered by multiple specialized agents. 
-            Chat, generate images, and explore the future of AI interaction.
+          <p className="text-muted-foreground text-sm max-w-xl mx-auto">
+            Your intelligent assistant powered by multiple specialized agents.
           </p>
         </div>
 
-        <div className="space-y-6">
-          {/* Image Generation Row */}
-          <div className="w-full">
+        {/* Split Screen Layout */}
+        <div className="grid lg:grid-cols-[45fr_55fr] gap-4 min-h-[calc(100vh-280px)]">
+          {/* Left: Image Studio */}
+          <div className="order-2 lg:order-1">
             <ImagePanel />
           </div>
           
-          {/* Chat Row */}
-          <div className="w-full">
+          {/* Right: Chat Agents */}
+          <div className="order-1 lg:order-2">
             <ChatPanel />
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Stats Row */}
+        <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
             { label: "Active Users", value: "10K+", color: "text-primary" },
             { label: "Messages Processed", value: "1M+", color: "text-accent" },
@@ -41,9 +42,9 @@ const Index = () => {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="bg-card rounded-xl border border-border p-4 text-center"
+              className="bg-card rounded-lg border border-border p-3 text-center"
             >
-              <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
+              <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
               <p className="text-xs text-muted-foreground">{stat.label}</p>
             </div>
           ))}

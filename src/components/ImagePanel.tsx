@@ -11,8 +11,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useImageGeneration } from "@/hooks/useImageGeneration";
-import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 const ImagePanel = () => {
@@ -20,27 +18,15 @@ const ImagePanel = () => {
   const [quality, setQuality] = useState("sdxl");
   const [editPrompt, setEditPrompt] = useState("");
   const { images, isGenerating, generateImage, clearImages } = useImageGeneration();
-  const { user } = useAuth();
-  const navigate = useNavigate();
 
   const handleGenerate = async () => {
     if (!prompt.trim()) return;
-    
-    if (!user) {
-      navigate("/auth");
-      return;
-    }
-
     await generateImage(prompt);
   };
 
   const handleRegenerate = async () => {
     if (!prompt.trim()) {
       toast.error("Please enter a prompt first");
-      return;
-    }
-    if (!user) {
-      navigate("/auth");
       return;
     }
     await generateImage(prompt);
@@ -128,7 +114,7 @@ const ImagePanel = () => {
             <Textarea
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              placeholder={user ? "A futuristic city at sunset with flying cars..." : "Sign in to generate images..."}
+              placeholder="A futuristic city at sunset with flying cars..."
               className="min-h-[80px] resize-none"
             />
           </div>

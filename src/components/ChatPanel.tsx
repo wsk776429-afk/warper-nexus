@@ -5,15 +5,11 @@ import { Input } from "@/components/ui/input";
 import AgentSelector from "./AgentSelector";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/hooks/useChat";
-import { useAuth } from "@/contexts/AuthContext";
 import { useAgentClassifier } from "@/hooks/useAgentClassifier";
-import { useNavigate } from "react-router-dom";
 
 const ChatPanel = () => {
   const { messages, isLoading, sendMessage, clearMessages } = useChat();
-  const { user } = useAuth();
   const { classifyQuery } = useAgentClassifier();
-  const navigate = useNavigate();
   const [input, setInput] = useState("");
   const [selectedAgent, setSelectedAgent] = useState("chat");
   const [suggestedAgent, setSuggestedAgent] = useState<string | null>(null);
@@ -57,11 +53,6 @@ const ChatPanel = () => {
 
   const handleSend = async () => {
     if (!input.trim()) return;
-    
-    if (!user) {
-      navigate("/auth");
-      return;
-    }
 
     const message = input;
     setInput("");
@@ -180,7 +171,7 @@ const ChatPanel = () => {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
-            placeholder={user ? "Ask anything..." : "Sign in to chat..."}
+            placeholder="Ask anything..."
             className="flex-1"
           />
           <Button onClick={handleSend} disabled={!input.trim() || isLoading}>

@@ -1,7 +1,8 @@
-import { Bot, Sparkles, LogOut, User, Coins } from "lucide-react";
+import { Bot, Sparkles, LogOut, User, Coins, MessageSquare, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate, Link } from "react-router-dom";
+import { NavLink } from "@/components/NavLink";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +38,27 @@ const WarperHeader = () => {
             <p className="text-xs text-muted-foreground">Intelligent Human-Adaptive Platform</p>
           </div>
         </Link>
+
+        {user && (
+          <nav className="hidden md:flex items-center gap-2">
+            <NavLink 
+              to="/chat"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/10 transition-colors flex items-center gap-2"
+              activeClassName="bg-primary/10 text-primary"
+            >
+              <MessageSquare className="w-4 h-4" />
+              Chat
+            </NavLink>
+            <NavLink 
+              to="/image"
+              className="px-4 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/10 transition-colors flex items-center gap-2"
+              activeClassName="bg-primary/10 text-primary"
+            >
+              <ImageIcon className="w-4 h-4" />
+              Image
+            </NavLink>
+          </nav>
+        )}
         
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">

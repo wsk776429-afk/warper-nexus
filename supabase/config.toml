@@ -1,1 +1,10 @@
 project_id = "uttzobfvvmvmrrxmjqlw"
+
+[functions.chat]
+verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = false
+
+[functions.enhance-photo]
+verify_jwt = false

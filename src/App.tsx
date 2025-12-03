@@ -8,6 +8,8 @@ import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import ChatPage from "./pages/ChatPage";
 import ImagePage from "./pages/ImagePage";
+import VoicePage from "./pages/VoicePage";
+import ToolsPage from "./pages/ToolsPage";
 import ForgotPassword from "./pages/ForgotPassword";
 import NotFound from "./pages/NotFound";
 
@@ -25,6 +27,8 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/chat" element={<ChatPage />} />
             <Route path="/image" element={<ImagePage />} />
+            <Route path="/voice" element={<VoicePage />} />
+            <Route path="/tools" element={<ToolsPage />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
